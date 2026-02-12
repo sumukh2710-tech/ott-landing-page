@@ -1,0 +1,1509 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DRUSHYAM - Premium Streaming</title>
+    <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&family=Outfit:wght@300;400;500;600;700&display=swap"
+        rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        button {
+            border: none;
+            background: none;
+            cursor: pointer;
+            font-family: inherit;
+        }
+
+        :root {
+            --primary-bg: #0a0a0a;
+            --secondary-bg: #141414;
+            --accent-gold: #d4af37;
+            --accent-red: #e50914;
+            --text-primary: #ffffff;
+            --text-secondary: #b3b3b3;
+            --glass-bg: rgba(20, 20, 20, 0.7);
+        }
+
+        body {
+            font-family: 'Outfit', sans-serif;
+            background: var(--primary-bg);
+            color: var(--text-primary);
+            overflow-x: hidden;
+            line-height: 1.6;
+        }
+
+        .font-cinzel {
+            font-family: 'Cinzel', serif;
+        }
+
+        /* Animations */
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+            }
+
+            to {
+                opacity: 1;
+            }
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes pulse {
+
+            0%,
+            100% {
+                opacity: 1;
+            }
+
+            50% {
+                opacity: 0.5;
+            }
+        }
+
+        @keyframes liveIndicator {
+
+            0%,
+            100% {
+                opacity: 1;
+                transform: scale(1);
+            }
+
+            50% {
+                opacity: 0.7;
+                transform: scale(1.1);
+            }
+        }
+
+        .animate-fadeIn {
+            animation: fadeIn 0.6s ease-out;
+        }
+
+        .animate-slideUp {
+            animation: slideUp 0.8s ease-out;
+        }
+
+        .animate-pulse {
+            animation: pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+        }
+
+        .live-indicator {
+            animation: liveIndicator 1.5s ease-in-out infinite;
+        }
+
+        /* Glassmorphism */
+        .glass {
+            background: var(--glass-bg);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        /* Gradient Overlay */
+        .gradient-overlay {
+            background: linear-gradient(to bottom,
+                    transparent 0%,
+                    rgba(10, 10, 10, 0.3) 30%,
+                    rgba(10, 10, 10, 0.9) 70%,
+                    var(--primary-bg) 100%);
+        }
+
+        /* Movie Card */
+        .movie-card {
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            flex-shrink: 0;
+            width: 14rem;
+            cursor: pointer;
+        }
+
+        .movie-card:hover {
+            transform: scale(1.05);
+            z-index: 10;
+        }
+
+        .movie-card-overlay {
+            opacity: 0;
+            transition: opacity 0.3s ease;
+            position: absolute;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.8);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 0.75rem;
+        }
+
+        .movie-card:hover .movie-card-overlay {
+            opacity: 1;
+        }
+
+        /* Hero */
+        .hero-gradient {
+            background: linear-gradient(90deg,
+                    rgba(10, 10, 10, 1) 0%,
+                    rgba(10, 10, 10, 0.8) 40%,
+                    transparent 100%);
+        }
+
+        /* Button Glow */
+        .btn-glow {
+            box-shadow: 0 0 20px rgba(212, 175, 55, 0.3);
+            transition: all 0.3s ease;
+        }
+
+        .btn-glow:hover {
+            box-shadow: 0 0 30px rgba(212, 175, 55, 0.5);
+            transform: translateY(-2px);
+        }
+
+        .star {
+            color: var(--accent-gold);
+        }
+
+        /* Navbar */
+        .navbar-blur {
+            transition: all 0.3s ease;
+        }
+
+        .navbar-scrolled {
+            background: rgba(10, 10, 10, 0.95);
+            backdrop-filter: blur(20px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        /* Premium Badge */
+        .premium-badge {
+            background: linear-gradient(135deg, var(--accent-gold) 0%, #f4e4a6 100%);
+            color: #000;
+            font-weight: 700;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            letter-spacing: 1px;
+        }
+
+        /* Live Badge */
+        .live-badge {
+            background: linear-gradient(135deg, #dc2626 0%, #ef4444 100%);
+            color: #fff;
+            font-weight: 700;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            letter-spacing: 1px;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .live-dot {
+            width: 8px;
+            height: 8px;
+            background: white;
+            border-radius: 50%;
+        }
+
+        /* Language Badge */
+        .language-badge {
+            background: linear-gradient(135deg, #7c3aed 0%, #a78bfa 100%);
+            color: #fff;
+            font-weight: 600;
+            padding: 3px 10px;
+            border-radius: 15px;
+            font-size: 0.7rem;
+        }
+
+        /* Scrollbar Hide */
+        .scroll-container::-webkit-scrollbar {
+            display: none;
+        }
+
+        /* Admin Panel Styles */
+        .admin-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .admin-card {
+            background: var(--glass-bg);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 1rem;
+            padding: 1.5rem;
+            transition: transform 0.3s ease;
+        }
+
+        .admin-card:hover {
+            transform: translateY(-5px);
+        }
+
+        /* Subscription Plan Styles */
+        .subscription-card {
+            background: var(--glass-bg);
+            backdrop-filter: blur(20px);
+            border: 2px solid rgba(255, 255, 255, 0.1);
+            border-radius: 1.5rem;
+            padding: 2rem;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .subscription-card:hover {
+            transform: translateY(-10px);
+            border-color: var(--accent-gold);
+            box-shadow: 0 20px 40px rgba(212, 175, 55, 0.2);
+        }
+
+        .subscription-card.popular {
+            border-color: var(--accent-gold);
+            background: linear-gradient(135deg, rgba(212, 175, 55, 0.1) 0%, var(--glass-bg) 100%);
+        }
+
+        .subscription-card.popular::before {
+            content: 'MOST POPULAR';
+            position: absolute;
+            top: 1rem;
+            right: -2rem;
+            background: linear-gradient(90deg, var(--accent-gold), #f4e4a6);
+            color: #000;
+            padding: 0.25rem 3rem;
+            font-size: 0.7rem;
+            font-weight: 700;
+            letter-spacing: 1px;
+            transform: rotate(45deg);
+        }
+
+        .subscription-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .feature-check {
+            color: #10b981;
+        }
+
+        .feature-cross {
+            color: #ef4444;
+        }
+    </style>
+</head>
+
+<body>
+    <div id="root"></div>
+    <script type="text/babel">
+        const { useState, useEffect, useRef } = React;
+
+        // Enhanced Movies Data with Regional Content
+        const moviesData = {
+            trending: [
+                { id: 1, title: 'Pathaan', image: 'https://tse2.mm.bing.net/th/id/OIP.UOVUbuAGdTQ72oQ5oL7diQHaJ3?pid=Api&P=0&h=180', rating: 8.5, year: 2023, genre: 'Action', isPremium: true, language: 'Hindi' },
+                { id: 2, title: 'KGF Chapter 2', image: 'https://wallpapers.com/images/hd/cool-kgf-chapter-2-poster-0axobl2ual8wurln.jpg', rating: 8.8, year: 2022, genre: 'Action', language: 'Kannada' },
+                { id: 3, title: 'RRR', image: 'https://m.media-amazon.com/images/M/MV5BYzEyZGY5YjAtZDg5Mi00MjljLWFlMzEtNTc3ZjUxMzM1MDJmXkEyXkFqcGdeQXVyODAzNzAwOTU@._V1_FMjpg_UY2509_.jpg', rating: 9.0, year: 2022, genre: 'Action', language: 'Telugu' },
+                { id: 4, title: 'Vikram', image: 'https://mir-s3-cdn-cf.behance.net/project_modules/max_1200/74b6e1142812473.626e3d1f501a7.jpeg', rating: 8.7, year: 2022, genre: 'Action', language: 'Tamil' },
+                { id: 5, title: 'Hridayam', image: 'https://tse4.mm.bing.net/th/id/OIP.1K5lRqAiN6Mhrq3V4erpWAHaLH?pid=Api&P=0&h=180', rating: 8.3, year: 2022, genre: 'Romance', language: 'Malayalam' },
+                { id: 6, title: 'Salaar', image: 'https://tse4.mm.bing.net/th/id/OIP.hVT1EZy9y6rYsppE8_pm3wHaLH?pid=Api&P=0&h=180', rating: 8.6, year: 2023, genre: 'Action', isPremium: true, language: 'Telugu' },
+                { id: 7, title: 'Jawan', image: 'https://tse3.mm.bing.net/th/id/OIP.3m5hebQ5hjmc3A2lAV2jdQHaJQ?pid=Api&P=0&h=180', rating: 8.4, year: 2023, genre: 'Action', language: 'Hindi' },
+                { id: 8, title: 'Jailer', image: 'https://tse3.mm.bing.net/th/id/OIP.cuUtoSmLU7_EwTMABPoejgHaLm?pid=Api&P=0&h=180', rating: 8.5, year: 2023, genre: 'Action', language: 'Tamil' }
+            ],
+            hindi: [
+                { id: 101, title: 'Jawan', image: 'https://tse3.mm.bing.net/th/id/OIP.3m5hebQ5hjmc3A2lAV2jdQHaJQ?pid=Api&P=0&h=180', rating: 8.4, year: 2023, genre: 'Action', language: 'Hindi' },
+                { id: 102, title: 'Tiger 3', image: 'https://resizing.flixster.com/EhnZhhnlXPpQk_tXymRE5RpssVs=/ems.cHJkLWVtcy1hc3NldHMvbW92aWVzL2VjMDc3ODZmLTUyOTEtNGE1NC04NzM5LTQyZGJkMjQxMWM1ZC5qcGc=', rating: 8.2, year: 2023, genre: 'Action', isPremium: true, language: 'Hindi' },
+                { id: 103, title: 'Dunki', image: 'https://images.indianexpress.com/2023/12/dunki-live-21122023-2.jpg', rating: 8.0, year: 2023, genre: 'Drama', language: 'Hindi' },
+                { id: 104, title: '12th Fail', image: 'https://image.tmdb.org/t/p/original/u7BeOSx3bkXkFNlMg8Ik5h5Jpl8.jpg', rating: 9.1, year: 2023, genre: 'Drama', language: 'Hindi' },
+                { id: 105, title: 'Animal', image: 'https://static1.showtimes.com/poster/660x980/animal-174150.jpg', rating: 8.6, year: 2023, genre: 'Action', language: 'Hindi' }
+            ],
+            kannada: [
+                { id: 201, title: 'KGF Chapter 1', image: 'https://m.media-amazon.com/images/M/MV5BM2M0YmIxNzItOWI4My00MmQzLWE0NGYtZTM3NjllNjIwZjc5XkEyXkFqcGc@._V1_FMjpg_UX1000_.jpg', rating: 8.5, year: 2018, genre: 'Action', language: 'Kannada' },
+                { id: 202, title: 'Kantara', image: 'https://stat4.bollywoodhungama.in/wp-content/uploads/2023/11/Kantara.jpg', rating: 8.9, year: 2022, genre: 'Thriller', language: 'Kannada' },
+                { id: 203, title: '777 Charlie', image: 'https://filmsaagar.com/wp-content/uploads/2023/06/777-charlie.jpg', rating: 8.7, year: 2022, genre: 'Drama', language: 'Kannada' },
+                { id: 204, title: 'Rathnan Prapancha', image: 'https://image.tmdb.org/t/p/original/dH7q0wASf3Wn9nHQL8HDbUSrjg7.jpg', rating: 8.1, year: 2021, genre: 'Drama', language: 'Kannada' },
+                { id: 205, title: 'KGF Chapter 2', image: 'https://wallpapers.com/images/hd/cool-kgf-chapter-2-poster-0axobl2ual8wurln.jpg', rating: 8.8, year: 2022, genre: 'Action', isPremium: true, language: 'Kannada' }
+            ],
+            telugu: [
+                { id: 301, title: 'Pushpa', image: 'https://image.tmdb.org/t/p/original/r1yAzVQNbCbPTbB3GZFour9Qr0t.jpg', rating: 8.6, year: 2021, genre: 'Action', language: 'Telugu' },
+                { id: 302, title: 'Ala Vaikunthapurramuloo', image: 'https://via.placeholder.com/400x600/1a1a2e/d4af37?text=ALA+VAIKUNTHA', rating: 8.4, year: 2020, genre: 'Action', language: 'Telugu' },
+                { id: 303, title: 'Sita Ramam', image: 'https://assets-in.bmscdn.com/iedb/movies/images/mobile/thumbnail/xlarge/sita-ramam-et00329657-1663938878.jpg', rating: 8.8, year: 2022, genre: 'Romance', language: 'Telugu' },
+                { id: 304, title: 'HIT 2', image: 'https://m.media-amazon.com/images/M/MV5BYmQ3ZjRhNzQtOTFlMC00YTEzLTkxNzMtZTZmMjBlNzYyNzJkXkEyXkFqcGc@._V1_FMjpg_UX1000_.jpg', rating: 8.3, year: 2022, genre: 'Thriller', language: 'Telugu' },
+                { id: 305, title: 'RRR', image: 'https://m.media-amazon.com/images/M/MV5BYzEyZGY5YjAtZDg5Mi00MjljLWFlMzEtNTc3ZjUxMzM1MDJmXkEyXkFqcGdeQXVyODAzNzAwOTU@._V1_FMjpg_UY2509_.jpg', rating: 9.0, year: 2022, genre: 'Action', isPremium: true, language: 'Telugu' }
+            ],
+            tamil: [
+                { id: 401, title: 'Jailer', image: 'https://tse3.mm.bing.net/th/id/OIP.cuUtoSmLU7_EwTMABPoejgHaLm?pid=Api&P=0&h=180', rating: 8.5, year: 2023, genre: 'Action', language: 'Tamil' },
+                { id: 402, title: 'Varisu', image: 'https://cdn.zeebiz.com/sites/default/files/2023/01/16/221614-varisu-vijay.jpg', rating: 8.2, year: 2023, genre: 'Drama', language: 'Tamil' },
+                { id: 403, title: 'Ponniyin Selvan 1', image: 'https://static.moviecrow.com/gallery/20220907/204607-ps2.jpg', rating: 8.7, year: 2022, genre: 'Drama', language: 'Tamil' },
+                { id: 404, title: 'Thiruchitrambalam', image: 'https://m.media-amazon.com/images/S/pv-target-images/e880e50809586f041ddccd34f74cdb1e3ef144c5feeb2752a894bf68058d1427.jpg', rating: 8.4, year: 2022, genre: 'Romance', language: 'Tamil' },
+                { id: 405, title: 'Vikram', image: 'https://mir-s3-cdn-cf.behance.net/project_modules/max_1200/74b6e1142812473.626e3d1f501a7.jpeg', rating: 8.7, year: 2022, genre: 'Action', isPremium: true, language: 'Tamil' }
+            ],
+            malayalam: [
+                { id: 501, title: '2018', image: 'https://www.zonkerala.com/movies/gallery/2018/malayalam-film-2018-latest-pictures-7341.jpg', rating: 8.9, year: 2023, genre: 'Thriller', language: 'Malayalam' },
+                { id: 502, title: 'Bheeshma Parvam', image: 'https://tse2.mm.bing.net/th/id/OIP.uPN3SrlZHAbuN7MFHk5VLAHaLH?pid=Api&P=0&h=180', rating: 8.5, year: 2022, genre: 'Action', language: 'Malayalam' },
+                { id: 503, title: 'Nna Thaan Case Kodu', image: 'https://tse1.mm.bing.net/th/id/OIP.1yY2j2w7e2uP_I-z5AjKSgHaJ4?pid=Api&P=0&h=180', rating: 8.3, year: 2022, genre: 'Comedy', language: 'Malayalam' },
+                { id: 504, title: 'Nanpakal Nerathu', image: 'https://tse3.mm.bing.net/th/id/OIP.FF3gQtUSSr6CKYnbWetXDgHaI8?pid=Api&P=0&h=180', rating: 8.6, year: 2022, genre: 'Drama', language: 'Malayalam' },
+                { id: 505, title: 'Hridayam', image: 'https://tse4.mm.bing.net/th/id/OIP.1K5lRqAiN6Mhrq3V4erpWAHaLH?pid=Api&P=0&h=180', rating: 8.3, year: 2022, genre: 'Romance', isPremium: true, language: 'Malayalam' }
+            ],
+            liveSports: [
+                { id: 601, title: 'IPL 2024: MI vs CSK', image: 'https://images.unsplash.com/photo-1531415074968-036ba1b575da?w=400', sport: 'Cricket', isLive: true, viewers: '2.5M' },
+                { id: 602, title: 'India vs Australia Test', image: 'https://images.unsplash.com/photo-1540747913346-19e32dc3e97e?w=400', sport: 'Cricket', isLive: true, viewers: '1.8M' },
+                { id: 603, title: 'Premier League: Arsenal vs Man City', image: 'https://images.unsplash.com/photo-1574629810360-7efbbe195018?w=400', sport: 'Football', isLive: true, viewers: '3.2M' },
+                { id: 604, title: 'Champions League Final', image: 'https://images.unsplash.com/photo-1508098682722-e99c43a406b2?w=400', sport: 'Football', isLive: false, viewers: '5.1M', scheduledTime: 'Tomorrow 7:30 PM' },
+                { id: 605, title: 'T20 World Cup', image: 'https://images.unsplash.com/photo-1624526267942-ab0ff8a3e972?w=400', sport: 'Cricket', isLive: false, viewers: '4.5M', scheduledTime: 'Today 7:00 PM' }
+            ]
+        };
+
+        // Navbar Component
+        function Navbar({ onSearchClick, currentPage, setCurrentPage, isAdmin, setIsAdmin, selectedLanguage, setSelectedLanguage }) {
+            const [scrolled, setScrolled] = useState(false);
+            const [languageDropdownOpen, setLanguageDropdownOpen] = useState(false);
+
+            useEffect(() => {
+                const handleScroll = () => {
+                    setScrolled(window.scrollY > 50);
+                };
+                window.addEventListener('scroll', handleScroll);
+                return () => window.removeEventListener('scroll', handleScroll);
+            }, []);
+
+            const languages = [
+                { code: 'all', name: 'All Languages', icon: '🌐' },
+                { code: 'hindi', name: 'हिन्दी', icon: '🇮🇳' },
+                { code: 'kannada', name: 'ಕನ್ನಡ', icon: '🇮🇳' },
+                { code: 'telugu', name: 'తెలుగు', icon: '🇮🇳' },
+                { code: 'tamil', name: 'தமிழ்', icon: '🇮🇳' },
+                { code: 'malayalam', name: 'മലയാളം', icon: '🇮🇳' }
+            ];
+
+            return (
+                <nav className={`navbar-blur ${scrolled ? 'navbar-scrolled' : ''}`} style={{ position: 'fixed', top: 0, width: '100%', zIndex: 50, padding: '1.25rem 3rem' }}>
+                    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', maxWidth: '1600px', margin: '0 auto' }}>
+                        {/* Left Section - Logo and Nav */}
+                        <div style={{ display: 'flex', alignItems: 'center', gap: '4rem' }}>
+                            {/* Logo */}
+                            <h1 className="font-cinzel" style={{ fontSize: '2rem', fontWeight: 700, background: 'linear-gradient(135deg, var(--accent-gold) 0%, #f4e4a6 100%)', WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent', cursor: 'pointer', letterSpacing: '2px' }} onClick={() => setCurrentPage('home')}>
+                                DRUSHYAM
+                            </h1>
+
+                            {/* Navigation Links */}
+                            <div style={{ display: 'flex', gap: '2.5rem', fontSize: '0.95rem' }}>
+                                <button
+                                    onClick={() => setCurrentPage('home')}
+                                    style={{
+                                        fontWeight: 500,
+                                        transition: 'all 0.3s',
+                                        color: currentPage === 'home' ? 'white' : '#9ca3af',
+                                        position: 'relative',
+                                        padding: '0.5rem 0'
+                                    }}
+                                >
+                                    Home
+                                    {currentPage === 'home' && <div style={{ position: 'absolute', bottom: 0, left: 0, right: 0, height: '2px', background: 'var(--accent-gold)' }}></div>}
+                                </button>
+                                <button
+                                    onClick={() => setCurrentPage('regional')}
+                                    style={{
+                                        fontWeight: 500,
+                                        transition: 'all 0.3s',
+                                        color: currentPage === 'regional' ? 'white' : '#9ca3af',
+                                        position: 'relative',
+                                        padding: '0.5rem 0'
+                                    }}
+                                >
+                                    Regional
+                                    {currentPage === 'regional' && <div style={{ position: 'absolute', bottom: 0, left: 0, right: 0, height: '2px', background: 'var(--accent-gold)' }}></div>}
+                                </button>
+                                <button
+                                    onClick={() => setCurrentPage('sports')}
+                                    style={{
+                                        fontWeight: 500,
+                                        transition: 'all 0.3s',
+                                        color: currentPage === 'sports' ? 'white' : '#9ca3af',
+                                        position: 'relative',
+                                        padding: '0.5rem 0'
+                                    }}
+                                >
+                                    Live Sports
+                                    {currentPage === 'sports' && <div style={{ position: 'absolute', bottom: 0, left: 0, right: 0, height: '2px', background: 'var(--accent-gold)' }}></div>}
+                                </button>
+                                <button
+                                    onClick={() => setCurrentPage('favorites')}
+                                    style={{
+                                        fontWeight: 500,
+                                        transition: 'all 0.3s',
+                                        color: currentPage === 'favorites' ? 'white' : '#9ca3af',
+                                        position: 'relative',
+                                        padding: '0.5rem 0'
+                                    }}
+                                >
+                                    My Picks
+                                    {currentPage === 'favorites' && <div style={{ position: 'absolute', bottom: 0, left: 0, right: 0, height: '2px', background: 'var(--accent-gold)' }}></div>}
+                                </button>
+                            </div>
+                        </div>
+
+                        {/* Right Section - Actions */}
+                        <div style={{ display: 'flex', alignItems: 'center', gap: '1.25rem' }}>
+                            {/* Language Selector */}
+                            <div style={{ position: 'relative' }}>
+                                <button
+                                    onClick={() => setLanguageDropdownOpen(!languageDropdownOpen)}
+                                    className="glass"
+                                    style={{
+                                        display: 'flex',
+                                        alignItems: 'center',
+                                        gap: '0.5rem',
+                                        padding: '0.5rem 1rem',
+                                        borderRadius: '2rem',
+                                        transition: 'all 0.3s',
+                                        fontSize: '0.875rem',
+                                        fontWeight: 500
+                                    }}
+                                >
+                                    <svg style={{ width: '1rem', height: '1rem' }} fill="currentColor" viewBox="0 0 20 20">
+                                        <path fillRule="evenodd" d="M7 2a1 1 0 011 1v1h3a1 1 0 110 2H9.578a18.87 18.87 0 01-1.724 4.78c.29.354.596.696.914 1.026a1 1 0 11-1.44 1.389c-.188-.196-.373-.396-.554-.6a19.098 19.098 0 01-3.107 3.567 1 1 0 01-1.334-1.49 17.087 17.087 0 003.13-3.733 18.992 18.992 0 01-1.487-2.494 1 1 0 111.79-.89c.234.47.489.928.764 1.372.417-.934.752-1.913.997-2.927H3a1 1 0 110-2h3V3a1 1 0 011-1zm6 6a1 1 0 01.894.553l2.991 5.982a.869.869 0 01.02.037l.99 1.98a1 1 0 11-1.79.895L15.383 16h-4.764l-.724 1.447a1 1 0 11-1.788-.894l.99-1.98.019-.038 2.99-5.982A1 1 0 0113 8zm-1.382 6h2.764L13 11.236 11.618 14z" clipRule="evenodd" />
+                                    </svg>
+                                    <span>{languages.find(l => l.code === selectedLanguage)?.icon} {languages.find(l => l.code === selectedLanguage)?.name.split(' ')[0]}</span>
+                                    <svg style={{ width: '0.875rem', height: '0.875rem', transition: 'transform 0.3s', transform: languageDropdownOpen ? 'rotate(180deg)' : 'rotate(0deg)' }} fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
+                                    </svg>
+                                </button>
+                                {languageDropdownOpen && (
+                                    <div className="glass animate-fadeIn" style={{ position: 'absolute', top: '100%', right: 0, marginTop: '0.75rem', minWidth: '13rem', borderRadius: '0.75rem', overflow: 'hidden', boxShadow: '0 20px 50px rgba(0, 0, 0, 0.7)' }}>
+                                        {languages.map((lang) => (
+                                            <button
+                                                key={lang.code}
+                                                onClick={() => {
+                                                    setSelectedLanguage(lang.code);
+                                                    setLanguageDropdownOpen(false);
+                                                }}
+                                                style={{
+                                                    width: '100%',
+                                                    padding: '0.875rem 1.25rem',
+                                                    textAlign: 'left',
+                                                    display: 'flex',
+                                                    alignItems: 'center',
+                                                    gap: '0.875rem',
+                                                    transition: 'background 0.2s',
+                                                    background: selectedLanguage === lang.code ? 'rgba(212, 175, 55, 0.15)' : 'transparent',
+                                                    borderBottom: '1px solid rgba(255, 255, 255, 0.05)',
+                                                    fontSize: '0.9rem'
+                                                }}
+                                                onMouseEnter={(e) => e.currentTarget.style.background = 'rgba(255, 255, 255, 0.08)'}
+                                                onMouseLeave={(e) => e.currentTarget.style.background = selectedLanguage === lang.code ? 'rgba(212, 175, 55, 0.15)' : 'transparent'}
+                                            >
+                                                <span style={{ fontSize: '1.25rem' }}>{lang.icon}</span>
+                                                <span style={{ fontWeight: selectedLanguage === lang.code ? 600 : 400 }}>{lang.name}</span>
+                                                {selectedLanguage === lang.code && (
+                                                    <svg style={{ width: '1rem', height: '1rem', marginLeft: 'auto', color: 'var(--accent-gold)' }} fill="currentColor" viewBox="0 0 20 20">
+                                                        <path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="evenodd" />
+                                                    </svg>
+                                                )}
+                                            </button>
+                                        ))}
+                                    </div>
+                                )}
+                            </div>
+
+                            {/* Subscribe Button */}
+                            <button
+                                onClick={() => setCurrentPage('subscribe')}
+                                className="btn-glow"
+                                style={{
+                                    padding: '0.625rem 1.5rem',
+                                    borderRadius: '2rem',
+                                    background: 'linear-gradient(90deg, var(--accent-gold), #f4e4a6)',
+                                    border: 'none',
+                                    color: '#000',
+                                    fontWeight: 600,
+                                    fontSize: '0.875rem',
+                                    display: 'flex',
+                                    alignItems: 'center',
+                                    gap: '0.5rem',
+                                    cursor: 'pointer'
+                                }}
+                            >
+                                <svg style={{ width: '1rem', height: '1rem' }} fill="currentColor" viewBox="0 0 20 20">
+                                    <path d="M8.433 7.418c.155-.103.346-.196.567-.267v1.698a2.305 2.305 0 01-.567-.267C8.07 8.34 8 8.114 8 8c0-.114.07-.34.433-.582zM11 12.849v-1.698c.22.071.412.164.567.267.364.243.433.468.433.582 0 .114-.07.34-.433.582a2.305 2.305 0 01-.567.267z" />
+                                    <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm1-13a1 1 0 10-2 0v.092a4.535 4.535 0 00-1.676.662C6.602 6.234 6 7.009 6 8c0 .99.602 1.765 1.324 2.246.48.32 1.054.545 1.676.662v1.941c-.391-.127-.68-.317-.843-.504a1 1 0 10-1.51 1.31c.562.649 1.413 1.076 2.353 1.253V15a1 1 0 102 0v-.092a4.535 4.535 0 001.676-.662C13.398 13.766 14 12.991 14 12c0-.99-.602-1.765-1.324-2.246A4.535 4.535 0 0011 9.092V7.151c.391.127.68.317.843.504a1 1 0 101.511-1.31c-.563-.649-1.413-1.076-2.354-1.253V5z" clipRule="evenodd" />
+                                </svg>
+                                Subscribe
+                            </button>
+
+                            {/* Search */}
+                            <button onClick={onSearchClick} className="glass" style={{ width: '2.75rem', height: '2.75rem', borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center', transition: 'all 0.3s' }}>
+                                <svg style={{ width: '1.125rem', height: '1.125rem' }} fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                                </svg>
+                            </button>
+
+                            {/* Admin */}
+                            <button onClick={() => { setIsAdmin(!isAdmin); setCurrentPage(isAdmin ? 'home' : 'admin'); }} className="glass" style={{ width: '2.75rem', height: '2.75rem', borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center', transition: 'all 0.3s' }}>
+                                <svg style={{ width: '1.125rem', height: '1.125rem' }} fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
+                                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                                </svg>
+                            </button>
+
+                            {/* Profile */}
+                            <div className="glass" style={{ width: '2.75rem', height: '2.75rem', borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '0.875rem', fontWeight: 600, cursor: 'pointer', background: 'linear-gradient(135deg, rgba(212, 175, 55, 0.2), rgba(212, 175, 55, 0.05))' }}>
+                                <svg style={{ width: '1.25rem', height: '1.25rem' }} fill="currentColor" viewBox="0 0 20 20">
+                                    <path fillRule="evenodd" d="M10 9a3 3 0 100-6 3 3 0 000 6zm-7 9a7 7 0 1114 0H3z" clipRule="evenodd" />
+                                </svg>
+                            </div>
+                        </div>
+                    </div>
+                </nav>
+            );
+        }
+
+        // Hero Carousel Component
+        function HeroCarousel({ movies, onPlayClick }) {
+            const [currentSlide, setCurrentSlide] = useState(0);
+            const [imageError, setImageError] = useState(false);
+            const [imageLoaded, setImageLoaded] = useState(false);
+
+            useEffect(() => {
+                const timer = setInterval(() => {
+                    setCurrentSlide((prev) => (prev + 1) % movies.length);
+                }, 5000);
+                return () => clearInterval(timer);
+            }, [movies.length]);
+
+            useEffect(() => {
+                setImageError(false);
+                setImageLoaded(false);
+            }, [currentSlide]);
+
+            const movie = movies[currentSlide];
+
+            return (
+                <div style={{ position: 'relative', height: '85vh', marginTop: '4rem', background: '#1a1a1a' }} className="animate-fadeIn">
+                    {!imageLoaded && (
+                        <div style={{
+                            position: 'absolute',
+                            inset: 0,
+                            display: 'flex',
+                            alignItems: 'center',
+                            justifyContent: 'center',
+                            color: 'var(--text-secondary)'
+                        }}>
+                            <div className="animate-pulse">Loading...</div>
+                        </div>
+                    )}
+                    <img
+                        src={imageError ? `https://placehold.co/1920x1080/1a1a1a/d4af37?text=${encodeURIComponent(movie.title)}` : movie.image}
+                        alt={movie.title}
+                        style={{
+                            position: 'absolute',
+                            inset: 0,
+                            width: '100%',
+                            height: '100%',
+                            objectFit: 'cover',
+                            display: imageLoaded ? 'block' : 'none'
+                        }}
+                        onLoad={() => setImageLoaded(true)}
+                        onError={() => {
+                            setImageError(true);
+                            setImageLoaded(true);
+                        }}
+                    />
+                    <div className="gradient-overlay" style={{ position: 'absolute', inset: 0 }}></div>
+
+                    <div className="hero-gradient" style={{ position: 'absolute', inset: 0, display: 'flex', alignItems: 'center', padding: '0 3rem' }}>
+                        <div style={{ maxWidth: '36rem' }} className="animate-slideUp">
+                            <div style={{ marginBottom: '1rem', display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
+                                {movie.isPremium && <span className="premium-badge">PREMIUM</span>}
+                                {movie.language && <span className="language-badge">{movie.language}</span>}
+                            </div>
+                            <h1 className="font-cinzel" style={{ fontSize: '4rem', fontWeight: 700, marginBottom: '1rem', lineHeight: 1.2 }}>{movie.title}</h1>
+                            <div style={{ display: 'flex', alignItems: 'center', gap: '1.5rem', marginBottom: '1.5rem', fontSize: '0.875rem' }}>
+                                <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+                                    <span className="star">★</span>
+                                    <span style={{ fontWeight: 600 }}>{movie.rating}</span>
+                                </div>
+                                <span>{movie.year}</span>
+                                <span>{movie.genre}</span>
+                            </div>
+                            <p style={{ marginBottom: '2rem', color: 'var(--text-secondary)', lineHeight: 1.8 }}>
+                                Experience cinema like never before with premium quality streaming and exclusive content.
+                            </p>
+                            <div style={{ display: 'flex', gap: '1rem' }}>
+                                <button onClick={() => onPlayClick(movie)} className="btn-glow" style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', padding: '0.75rem 2rem', borderRadius: '0.5rem', background: 'linear-gradient(90deg, #ca8a04, #eab308)', color: '#000000', fontWeight: 600, border: 'none' }}>
+                                    <svg style={{ width: '1.25rem', height: '1.25rem' }} fill="currentColor" viewBox="0 0 24 24">
+                                        <path d="M8 5v14l11-7z" />
+                                    </svg>
+                                    Play Now
+                                </button>
+                                <button className="glass" style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', padding: '0.75rem 2rem', borderRadius: '0.5rem', transition: 'all 0.3s' }}>
+                                    <svg style={{ width: '1.25rem', height: '1.25rem' }} fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                                    </svg>
+                                    More Info
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            );
+        }
+
+        // Movie Card Component
+        function MovieCard({ movie, onMovieClick, onFavoriteToggle, isFavorite }) {
+            const [imageError, setImageError] = useState(false);
+            const [imageLoaded, setImageLoaded] = useState(false);
+
+            return (
+                <div className="movie-card" onClick={() => onMovieClick && onMovieClick(movie)}>
+                    <div style={{ position: 'relative', width: '14rem', height: '20rem', borderRadius: '0.5rem', overflow: 'hidden', background: 'linear-gradient(135deg, #1a1a1a 0%, #2a2a2a 100%)' }}>
+                        {!imageLoaded && (
+                            <div style={{
+                                width: '100%',
+                                height: '100%',
+                                display: 'flex',
+                                alignItems: 'center',
+                                justifyContent: 'center',
+                                flexDirection: 'column',
+                                gap: '1rem',
+                                color: 'var(--text-secondary)',
+                                padding: '1rem',
+                                textAlign: 'center'
+                            }}>
+                                <div className="animate-pulse" style={{ fontSize: '0.875rem' }}>{movie.title}</div>
+                                <div style={{ fontSize: '0.75rem', opacity: 0.5 }}>Loading...</div>
+                            </div>
+                        )}
+                        <img
+                            src={imageError ? `https://placehold.co/224x320/1a1a1a/d4af37?text=${encodeURIComponent(movie.title)}` : movie.image}
+                            alt={movie.title}
+                            style={{
+                                width: '100%',
+                                height: '100%',
+                                objectFit: 'cover',
+                                display: imageLoaded ? 'block' : 'none'
+                            }}
+                            onLoad={() => setImageLoaded(true)}
+                            onError={() => {
+                                setImageError(true);
+                                setImageLoaded(true);
+                            }}
+                        />
+
+                        {/* Movie title overlay at bottom */}
+                        {imageLoaded && (
+                            <div style={{
+                                position: 'absolute',
+                                bottom: 0,
+                                left: 0,
+                                right: 0,
+                                padding: '1rem 0.75rem',
+                                background: 'linear-gradient(to top, rgba(0,0,0,0.95) 0%, rgba(0,0,0,0.7) 70%, transparent 100%)',
+                                pointerEvents: 'none'
+                            }}>
+                                <div style={{ fontSize: '0.75rem', fontWeight: 600, lineHeight: 1.3 }}>
+                                    {movie.title}
+                                </div>
+                            </div>
+                        )}
+
+                        {onFavoriteToggle && (
+                            <button
+                                className={`favorite-icon ${isFavorite ? 'active' : ''}`}
+                                onClick={(e) => { e.stopPropagation(); onFavoriteToggle(movie.id); }}
+                                style={{ background: 'rgba(0,0,0,0.6)', border: 'none', borderRadius: '50%', padding: '0.5rem' }}
+                            >
+                                <svg style={{ width: '1.25rem', height: '1.25rem' }} fill={isFavorite ? 'currentColor' : 'none'} stroke="currentColor" viewBox="0 0 24 24">
+                                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z" />
+                                </svg>
+                            </button>
+                        )}
+
+                        {movie.language && (
+                            <div style={{ position: 'absolute', top: '0.5rem', left: '0.5rem' }}>
+                                <span className="language-badge">{movie.language}</span>
+                            </div>
+                        )}
+
+                        <div className="movie-card-overlay">
+                            <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+                                <span className="star">★</span>
+                                <span style={{ fontWeight: 600 }}>{movie.rating}</span>
+                            </div>
+                            <button className="btn-glow" style={{ padding: '0.5rem 1.5rem', borderRadius: '0.25rem', background: 'var(--accent-gold)', color: '#000000', fontWeight: 600, border: 'none' }}>
+                                Play
+                            </button>
+                        </div>
+                    </div>
+                    <div style={{ marginTop: '0.75rem' }}>
+                        <h3 style={{ fontWeight: 600, fontSize: '0.875rem' }}>{movie.title}</h3>
+                        <p style={{ fontSize: '0.75rem', color: 'var(--text-secondary)', marginTop: '0.25rem' }}>
+                            {movie.year} • {movie.genre}
+                        </p>
+                    </div>
+                </div>
+            );
+        }
+
+        // Sports Card Component
+        function SportsCard({ sport }) {
+            const [imageError, setImageError] = useState(false);
+            const [imageLoaded, setImageLoaded] = useState(false);
+
+            return (
+                <div className="movie-card">
+                    <div style={{ position: 'relative', width: '14rem', height: '20rem', borderRadius: '0.5rem', overflow: 'hidden', background: '#1a1a1a' }}>
+                        {!imageLoaded && (
+                            <div style={{
+                                width: '100%',
+                                height: '100%',
+                                display: 'flex',
+                                alignItems: 'center',
+                                justifyContent: 'center',
+                                color: 'var(--text-secondary)'
+                            }}>
+                                <div className="animate-pulse">Loading...</div>
+                            </div>
+                        )}
+                        <img
+                            src={imageError ? `https://placehold.co/224x320/1a1a1a/d4af37?text=${encodeURIComponent(sport.title)}` : sport.image}
+                            alt={sport.title}
+                            style={{
+                                width: '100%',
+                                height: '100%',
+                                objectFit: 'cover',
+                                display: imageLoaded ? 'block' : 'none'
+                            }}
+                            onLoad={() => setImageLoaded(true)}
+                            onError={() => {
+                                setImageError(true);
+                                setImageLoaded(true);
+                            }}
+                        />
+
+                        <div style={{ position: 'absolute', top: '0.5rem', left: '0.5rem' }}>
+                            {sport.isLive ? (
+                                <div className="live-badge">
+                                    <div className="live-dot live-indicator"></div>
+                                    LIVE
+                                </div>
+                            ) : (
+                                <div className="glass" style={{ padding: '0.25rem 0.75rem', borderRadius: '1rem', fontSize: '0.7rem' }}>
+                                    {sport.scheduledTime}
+                                </div>
+                            )}
+                        </div>
+
+                        <div style={{ position: 'absolute', bottom: 0, left: 0, right: 0, padding: '1rem', background: 'linear-gradient(to top, rgba(0,0,0,0.9), transparent)' }}>
+                            <div style={{ fontSize: '0.7rem', color: 'var(--text-secondary)', marginBottom: '0.25rem' }}>
+                                {sport.sport}
+                            </div>
+                            <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', fontSize: '0.75rem' }}>
+                                <svg style={{ width: '1rem', height: '1rem' }} fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+                                </svg>
+                                {sport.viewers} watching
+                            </div>
+                        </div>
+                    </div>
+                    <div style={{ marginTop: '0.75rem' }}>
+                        <h3 style={{ fontWeight: 600, fontSize: '0.875rem' }}>{sport.title}</h3>
+                    </div>
+                </div>
+            );
+        }
+
+        // Movie Row Component
+        function MovieRow({ title, movies, onMovieClick, onFavoriteToggle, favorites }) {
+            const scrollRef = useRef(null);
+
+            const scroll = (direction) => {
+                if (scrollRef.current) {
+                    const scrollAmount = direction === 'left' ? -300 : 300;
+                    scrollRef.current.scrollBy({ left: scrollAmount, behavior: 'smooth' });
+                }
+            };
+
+            return (
+                <div style={{ marginBottom: '3rem' }}>
+                    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '0 3rem', marginBottom: '1rem' }}>
+                        <h2 className="font-cinzel" style={{ fontSize: '1.5rem', fontWeight: 600 }}>{title}</h2>
+                        <div style={{ display: 'flex', gap: '0.5rem' }}>
+                            <button onClick={() => scroll('left')} className="glass" style={{ width: '2rem', height: '2rem', borderRadius: '9999px', display: 'flex', alignItems: 'center', justifyContent: 'center', transition: 'all 0.3s' }}>
+                                <svg style={{ width: '1.25rem', height: '1.25rem' }} fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
+                                </svg>
+                            </button>
+                            <button onClick={() => scroll('right')} className="glass" style={{ width: '2rem', height: '2rem', borderRadius: '9999px', display: 'flex', alignItems: 'center', justifyContent: 'center', transition: 'all 0.3s' }}>
+                                <svg style={{ width: '1.25rem', height: '1.25rem' }} fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
+                                </svg>
+                            </button>
+                        </div>
+                    </div>
+                    <div
+                        ref={scrollRef}
+                        className="scroll-container"
+                        style={{ display: 'flex', gap: '1rem', overflowX: 'auto', padding: '0 3rem 1rem', scrollbarWidth: 'none', msOverflowStyle: 'none' }}
+                    >
+                        {movies.map((movie) => (
+                            <MovieCard
+                                key={movie.id}
+                                movie={movie}
+                                onMovieClick={onMovieClick}
+                                onFavoriteToggle={onFavoriteToggle}
+                                isFavorite={favorites?.includes(movie.id)}
+                            />
+                        ))}
+                    </div>
+                </div>
+            );
+        }
+
+        // Sports Row Component
+        function SportsRow({ title, sports }) {
+            const scrollRef = useRef(null);
+
+            const scroll = (direction) => {
+                if (scrollRef.current) {
+                    const scrollAmount = direction === 'left' ? -300 : 300;
+                    scrollRef.current.scrollBy({ left: scrollAmount, behavior: 'smooth' });
+                }
+            };
+
+            return (
+                <div style={{ marginBottom: '3rem' }}>
+                    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '0 3rem', marginBottom: '1rem' }}>
+                        <h2 className="font-cinzel" style={{ fontSize: '1.5rem', fontWeight: 600 }}>{title}</h2>
+                        <div style={{ display: 'flex', gap: '0.5rem' }}>
+                            <button onClick={() => scroll('left')} className="glass" style={{ width: '2rem', height: '2rem', borderRadius: '9999px', display: 'flex', alignItems: 'center', justifyContent: 'center', transition: 'all 0.3s' }}>
+                                <svg style={{ width: '1.25rem', height: '1.25rem' }} fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
+                                </svg>
+                            </button>
+                            <button onClick={() => scroll('right')} className="glass" style={{ width: '2rem', height: '2rem', borderRadius: '9999px', display: 'flex', alignItems: 'center', justifyContent: 'center', transition: 'all 0.3s' }}>
+                                <svg style={{ width: '1.25rem', height: '1.25rem' }} fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
+                                </svg>
+                            </button>
+                        </div>
+                    </div>
+                    <div
+                        ref={scrollRef}
+                        className="scroll-container"
+                        style={{ display: 'flex', gap: '1rem', overflowX: 'auto', padding: '0 3rem 1rem', scrollbarWidth: 'none', msOverflowStyle: 'none' }}
+                    >
+                        {sports.map((sport) => (
+                            <SportsCard key={sport.id} sport={sport} />
+                        ))}
+                    </div>
+                </div>
+            );
+        }
+
+        // Admin Panel Component
+        function AdminPanel() {
+            const [stats] = useState({
+                totalUsers: 125480,
+                activeUsers: 45230,
+                totalContent: 8542,
+                revenue: 2345678
+            });
+
+            return (
+                <div style={{ padding: '8rem 3rem 3rem' }} className="animate-fadeIn">
+                    <h1 className="font-cinzel" style={{ fontSize: '2.5rem', fontWeight: 700, marginBottom: '2rem' }}>Admin Dashboard</h1>
+
+                    <div className="admin-grid" style={{ marginBottom: '3rem' }}>
+                        <div className="admin-card">
+                            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'start', marginBottom: '1rem' }}>
+                                <div>
+                                    <p style={{ color: 'var(--text-secondary)', fontSize: '0.875rem' }}>Total Users</p>
+                                    <h3 style={{ fontSize: '2rem', fontWeight: 700, color: 'var(--accent-gold)' }}>{stats.totalUsers.toLocaleString()}</h3>
+                                </div>
+                                <svg style={{ width: '2.5rem', height: '2.5rem', color: 'var(--accent-gold)' }} fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z" />
+                                </svg>
+                            </div>
+                            <p style={{ fontSize: '0.875rem', color: '#10b981' }}>↑ 12.5% from last month</p>
+                        </div>
+
+                        <div className="admin-card">
+                            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'start', marginBottom: '1rem' }}>
+                                <div>
+                                    <p style={{ color: 'var(--text-secondary)', fontSize: '0.875rem' }}>Active Now</p>
+                                    <h3 style={{ fontSize: '2rem', fontWeight: 700, color: 'var(--accent-gold)' }}>{stats.activeUsers.toLocaleString()}</h3>
+                                </div>
+                                <svg style={{ width: '2.5rem', height: '2.5rem', color: 'var(--accent-gold)' }} fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 10V3L4 14h7v7l9-11h-7z" />
+                                </svg>
+                            </div>
+                            <p style={{ fontSize: '0.875rem', color: '#10b981' }}>Peak hours: 8-10 PM</p>
+                        </div>
+
+                        <div className="admin-card">
+                            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'start', marginBottom: '1rem' }}>
+                                <div>
+                                    <p style={{ color: 'var(--text-secondary)', fontSize: '0.875rem' }}>Total Content</p>
+                                    <h3 style={{ fontSize: '2rem', fontWeight: 700, color: 'var(--accent-gold)' }}>{stats.totalContent.toLocaleString()}</h3>
+                                </div>
+                                <svg style={{ width: '2.5rem', height: '2.5rem', color: 'var(--accent-gold)' }} fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M7 4v16M17 4v16M3 8h4m10 0h4M3 12h18M3 16h4m10 0h4M4 20h16a1 1 0 001-1V5a1 1 0 00-1-1H4a1 1 0 00-1 1v14a1 1 0 001 1z" />
+                                </svg>
+                            </div>
+                            <p style={{ fontSize: '0.875rem', color: '#10b981' }}>320 added this week</p>
+                        </div>
+
+                        <div className="admin-card">
+                            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'start', marginBottom: '1rem' }}>
+                                <div>
+                                    <p style={{ color: 'var(--text-secondary)', fontSize: '0.875rem' }}>Monthly Revenue</p>
+                                    <h3 style={{ fontSize: '2rem', fontWeight: 700, color: 'var(--accent-gold)' }}>₹{(stats.revenue / 100000).toFixed(1)}L</h3>
+                                </div>
+                                <svg style={{ width: '2.5rem', height: '2.5rem', color: 'var(--accent-gold)' }} fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                                </svg>
+                            </div>
+                            <p style={{ fontSize: '0.875rem', color: '#10b981' }}>↑ 8.2% from last month</p>
+                        </div>
+                    </div>
+
+                    <div className="glass" style={{ borderRadius: '1rem', padding: '2rem' }}>
+                        <h2 className="font-cinzel" style={{ fontSize: '1.5rem', fontWeight: 600, marginBottom: '1.5rem' }}>Content Management</h2>
+
+                        <div style={{ display: 'grid', gap: '1rem' }}>
+                            <button className="glass" style={{ padding: '1rem', borderRadius: '0.5rem', textAlign: 'left', display: 'flex', alignItems: 'center', justifyContent: 'space-between', transition: 'all 0.3s' }}>
+                                <div>
+                                    <h3 style={{ fontWeight: 600, marginBottom: '0.25rem' }}>Add New Content</h3>
+                                    <p style={{ fontSize: '0.875rem', color: 'var(--text-secondary)' }}>Upload movies, series, or sports events</p>
+                                </div>
+                                <svg style={{ width: '1.5rem', height: '1.5rem' }} fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
+                                </svg>
+                            </button>
+
+                            <button className="glass" style={{ padding: '1rem', borderRadius: '0.5rem', textAlign: 'left', display: 'flex', alignItems: 'center', justifyContent: 'space-between', transition: 'all 0.3s' }}>
+                                <div>
+                                    <h3 style={{ fontWeight: 600, marginBottom: '0.25rem' }}>Manage Regional Content</h3>
+                                    <p style={{ fontSize: '0.875rem', color: 'var(--text-secondary)' }}>Hindi, Kannada, Telugu, Tamil, Malayalam</p>
+                                </div>
+                                <svg style={{ width: '1.5rem', height: '1.5rem' }} fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 5h12M9 3v2m1.048 9.5A18.022 18.022 0 016.412 9m6.088 9h7M11 21l5-10 5 10M12.751 5C11.783 10.77 8.07 15.61 3 18.129" />
+                                </svg>
+                            </button>
+
+                            <button className="glass" style={{ padding: '1rem', borderRadius: '0.5rem', textAlign: 'left', display: 'flex', alignItems: 'center', justifyContent: 'space-between', transition: 'all 0.3s' }}>
+                                <div>
+                                    <h3 style={{ fontWeight: 600, marginBottom: '0.25rem' }}>Live Sports Schedule</h3>
+                                    <p style={{ fontSize: '0.875rem', color: 'var(--text-secondary)' }}>Manage cricket and football live streams</p>
+                                </div>
+                                <svg style={{ width: '1.5rem', height: '1.5rem' }} fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z" />
+                                </svg>
+                            </button>
+
+                            <button className="glass" style={{ padding: '1rem', borderRadius: '0.5rem', textAlign: 'left', display: 'flex', alignItems: 'center', justifyContent: 'space-between', transition: 'all 0.3s' }}>
+                                <div>
+                                    <h3 style={{ fontWeight: 600, marginBottom: '0.25rem' }}>User Analytics</h3>
+                                    <p style={{ fontSize: '0.875rem', color: 'var(--text-secondary)' }}>View detailed user behavior and preferences</p>
+                                </div>
+                                <svg style={{ width: '1.5rem', height: '1.5rem' }} fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
+                                </svg>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            );
+        }
+
+        // Login Page Component
+        function LoginPage({ onLogin }) {
+            const [isSignup, setIsSignup] = useState(false);
+
+            return (
+                <div style={{ minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '0 1.5rem', position: 'relative', overflow: 'hidden' }}>
+                    <div style={{ position: 'absolute', inset: 0, zIndex: 0 }}>
+                        <div style={{ position: 'absolute', inset: 0, background: 'linear-gradient(to bottom right, #000000, #1a1a1a)' }}></div>
+                        <div style={{ position: 'absolute', inset: 0, opacity: 0.2 }}>
+                            <div className="animate-pulse" style={{ position: 'absolute', top: '2.5rem', left: '2.5rem', width: '18rem', height: '18rem', background: '#ca8a04', borderRadius: '9999px', filter: 'blur(64px)' }}></div>
+                            <div className="animate-pulse" style={{ position: 'absolute', bottom: '2.5rem', right: '2.5rem', width: '24rem', height: '24rem', background: '#dc2626', borderRadius: '9999px', filter: 'blur(64px)', animationDelay: '1s' }}></div>
+                        </div>
+                    </div>
+
+                    <div className="animate-slideUp" style={{ position: 'relative', zIndex: 10, width: '100%', maxWidth: '28rem' }}>
+                        <div style={{ textAlign: 'center', marginBottom: '2rem' }}>
+                            <h1 className="font-cinzel" style={{ fontSize: '2.25rem', fontWeight: 700, marginBottom: '0.5rem', color: 'var(--accent-gold)' }}>DRUSHYAM</h1>
+                            <p style={{ color: '#9ca3af' }}>Premium Streaming Experience</p>
+                        </div>
+
+                        <div className="glass" style={{ borderRadius: '1rem', padding: '2rem' }}>
+                            <h2 className="font-cinzel" style={{ fontSize: '1.5rem', fontWeight: 600, marginBottom: '1.5rem', textAlign: 'center' }}>
+                                {isSignup ? 'Create Account' : 'Welcome Back'}
+                            </h2>
+
+                            <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
+                                {isSignup && (
+                                    <div>
+                                        <label style={{ display: 'block', fontSize: '0.875rem', fontWeight: 500, marginBottom: '0.5rem' }}>Full Name</label>
+                                        <input type="text" placeholder="John Doe" style={{ width: '100%', padding: '0.75rem 1rem', borderRadius: '0.5rem', background: 'rgba(0, 0, 0, 0.5)', border: '1px solid #374151', color: 'white', transition: 'border-color 0.3s' }} />
+                                    </div>
+                                )}
+                                <div>
+                                    <label style={{ display: 'block', fontSize: '0.875rem', fontWeight: 500, marginBottom: '0.5rem' }}>Email</label>
+                                    <input type="email" placeholder="you@example.com" style={{ width: '100%', padding: '0.75rem 1rem', borderRadius: '0.5rem', background: 'rgba(0, 0, 0, 0.5)', border: '1px solid #374151', color: 'white', transition: 'border-color 0.3s' }} />
+                                </div>
+                                <div>
+                                    <label style={{ display: 'block', fontSize: '0.875rem', fontWeight: 500, marginBottom: '0.5rem' }}>Password</label>
+                                    <input type="password" placeholder="••••••••" style={{ width: '100%', padding: '0.75rem 1rem', borderRadius: '0.5rem', background: 'rgba(0, 0, 0, 0.5)', border: '1px solid #374151', color: 'white', transition: 'border-color 0.3s' }} />
+                                </div>
+                                <button onClick={onLogin} className="btn-glow" style={{ width: '100%', background: 'linear-gradient(90deg, #ca8a04, #eab308)', color: '#000000', fontWeight: 600, padding: '0.75rem', borderRadius: '0.5rem', transition: 'all 0.3s' }}>
+                                    {isSignup ? 'Sign Up' : 'Sign In'}
+                                </button>
+                            </div>
+
+                            <p style={{ textAlign: 'center', marginTop: '1.5rem', fontSize: '0.875rem', color: '#9ca3af' }}>
+                                {isSignup ? 'Already have an account?' : "Don't have an account?"}{' '}
+                                <button onClick={() => setIsSignup(!isSignup)} style={{ fontWeight: 500, color: 'var(--accent-gold)' }}>
+                                    {isSignup ? 'Sign In' : 'Sign Up'}
+                                </button>
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            );
+        }
+
+        // SearchModal Component
+        function SearchModal({ isOpen, onClose }) {
+            const [searchQuery, setSearchQuery] = useState('');
+
+            if (!isOpen) return null;
+
+            return (
+                <div style={{ position: 'fixed', inset: 0, zIndex: 50, display: 'flex', alignItems: 'flex-start', justifyContent: 'center', paddingTop: '5rem', background: 'rgba(0, 0, 0, 0.9)' }} className="animate-fadeIn">
+                    <div style={{ width: '100%', maxWidth: '48rem', padding: '0 1.5rem' }} className="animate-slideUp">
+                        <div className="glass" style={{ borderRadius: '1rem', padding: '1.5rem' }}>
+                            <div style={{ display: 'flex', alignItems: 'center', gap: '1rem', marginBottom: '1.5rem' }}>
+                                <svg style={{ width: '1.5rem', height: '1.5rem', color: '#9ca3af' }} fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                                </svg>
+                                <input
+                                    type="text"
+                                    value={searchQuery}
+                                    onChange={(e) => setSearchQuery(e.target.value)}
+                                    placeholder="Search movies, series, sports, genres..."
+                                    style={{ flex: 1, fontSize: '1.125rem', background: 'transparent', border: 'none', outline: 'none', color: 'white' }}
+                                    autoFocus
+                                />
+                                <button onClick={onClose} style={{ color: '#9ca3af', transition: 'color 0.3s' }}>
+                                    <svg style={{ width: '1.5rem', height: '1.5rem' }} fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+                                    </svg>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            );
+        }
+
+        // Subscribe Page Component
+        function SubscribePage() {
+            const plans = [
+                {
+                    name: 'Basic',
+                    price: 199,
+                    period: 'month',
+                    features: [
+                        { text: 'HD Quality (720p)', included: true },
+                        { text: '1 Device', included: true },
+                        { text: 'Regional Movies', included: true },
+                        { text: 'Live Sports', included: false },
+                        { text: 'Premium Content', included: false },
+                        { text: 'Download Offline', included: false }
+                    ],
+                    color: '#9ca3af'
+                },
+                {
+                    name: 'Premium',
+                    price: 499,
+                    period: 'month',
+                    popular: true,
+                    features: [
+                        { text: 'Full HD Quality (1080p)', included: true },
+                        { text: '3 Devices', included: true },
+                        { text: 'Regional Movies', included: true },
+                        { text: 'Live Sports', included: true },
+                        { text: 'Premium Content', included: true },
+                        { text: 'Download Offline', included: false }
+                    ],
+                    color: 'var(--accent-gold)'
+                },
+                {
+                    name: 'Ultimate',
+                    price: 799,
+                    period: 'month',
+                    features: [
+                        { text: '4K Ultra HD Quality', included: true },
+                        { text: '5 Devices', included: true },
+                        { text: 'Regional Movies', included: true },
+                        { text: 'Live Sports', included: true },
+                        { text: 'Premium Content', included: true },
+                        { text: 'Download Offline', included: true }
+                    ],
+                    color: '#e50914'
+                }
+            ];
+
+            return (
+                <div style={{ padding: '8rem 3rem 3rem', minHeight: '100vh' }} className="animate-fadeIn">
+                    <div style={{ textAlign: 'center', marginBottom: '3rem' }}>
+                        <h1 className="font-cinzel" style={{ fontSize: '3rem', fontWeight: 700, marginBottom: '1rem' }}>
+                            Choose Your Plan
+                        </h1>
+                        <p style={{ fontSize: '1.125rem', color: 'var(--text-secondary)', maxWidth: '600px', margin: '0 auto' }}>
+                            Enjoy unlimited movies, regional content, and live sports. Cancel anytime.
+                        </p>
+                    </div>
+
+                    <div className="subscription-grid" style={{ padding: '0 1rem' }}>
+                        {plans.map((plan, index) => (
+                            <div
+                                key={index}
+                                className={`subscription-card ${plan.popular ? 'popular' : ''}`}
+                                style={{ position: 'relative' }}
+                            >
+                                <div style={{ marginBottom: '2rem' }}>
+                                    <h3 style={{ fontSize: '1.5rem', fontWeight: 700, marginBottom: '0.5rem', color: plan.color }}>
+                                        {plan.name}
+                                    </h3>
+                                    <div style={{ display: 'flex', alignItems: 'baseline', gap: '0.5rem' }}>
+                                        <span style={{ fontSize: '3rem', fontWeight: 700, color: plan.color }}>
+                                            ₹{plan.price}
+                                        </span>
+                                        <span style={{ fontSize: '1rem', color: 'var(--text-secondary)' }}>
+                                            /{plan.period}
+                                        </span>
+                                    </div>
+                                </div>
+
+                                <div style={{ marginBottom: '2rem' }}>
+                                    {plan.features.map((feature, idx) => (
+                                        <div
+                                            key={idx}
+                                            style={{
+                                                display: 'flex',
+                                                alignItems: 'center',
+                                                gap: '0.75rem',
+                                                marginBottom: '1rem',
+                                                opacity: feature.included ? 1 : 0.5
+                                            }}
+                                        >
+                                            {feature.included ? (
+                                                <svg className="feature-check" style={{ width: '1.25rem', height: '1.25rem', flexShrink: 0 }} fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
+                                                </svg>
+                                            ) : (
+                                                <svg className="feature-cross" style={{ width: '1.25rem', height: '1.25rem', flexShrink: 0 }} fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+                                                </svg>
+                                            )}
+                                            <span style={{ fontSize: '0.875rem' }}>
+                                                {feature.text}
+                                            </span>
+                                        </div>
+                                    ))}
+                                </div>
+
+                                <button
+                                    className="btn-glow"
+                                    style={{
+                                        width: '100%',
+                                        padding: '1rem',
+                                        borderRadius: '0.5rem',
+                                        background: plan.popular
+                                            ? 'linear-gradient(90deg, var(--accent-gold), #f4e4a6)'
+                                            : 'rgba(255, 255, 255, 0.1)',
+                                        color: plan.popular ? '#000' : '#fff',
+                                        fontWeight: 600,
+                                        fontSize: '1rem',
+                                        border: plan.popular ? 'none' : '1px solid rgba(255, 255, 255, 0.2)',
+                                        transition: 'all 0.3s'
+                                    }}
+                                    onClick={() => alert(`Subscribing to ${plan.name} plan...`)}
+                                >
+                                    {plan.popular ? 'Get Started' : 'Choose Plan'}
+                                </button>
+                            </div>
+                        ))}
+                    </div>
+
+                    <div style={{ marginTop: '4rem', textAlign: 'center', padding: '2rem', background: 'rgba(255, 255, 255, 0.02)', borderRadius: '1rem', maxWidth: '800px', margin: '4rem auto 0' }}>
+                        <h3 style={{ fontSize: '1.5rem', fontWeight: 600, marginBottom: '1rem' }}>
+                            Why Choose DRUSHYAM?
+                        </h3>
+                        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '2rem', marginTop: '2rem' }}>
+                            <div>
+                                <div style={{ fontSize: '2rem', marginBottom: '0.5rem' }}>🎬</div>
+                                <h4 style={{ fontSize: '1rem', fontWeight: 600, marginBottom: '0.25rem' }}>8500+ Content</h4>
+                                <p style={{ fontSize: '0.875rem', color: 'var(--text-secondary)' }}>Movies & Series</p>
+                            </div>
+                            <div>
+                                <div style={{ fontSize: '2rem', marginBottom: '0.5rem' }}>🌍</div>
+                                <h4 style={{ fontSize: '1rem', fontWeight: 600, marginBottom: '0.25rem' }}>5 Languages</h4>
+                                <p style={{ fontSize: '0.875rem', color: 'var(--text-secondary)' }}>Regional Cinema</p>
+                            </div>
+                            <div>
+                                <div style={{ fontSize: '2rem', marginBottom: '0.5rem' }}>🏏</div>
+                                <h4 style={{ fontSize: '1rem', fontWeight: 600, marginBottom: '0.25rem' }}>Live Sports</h4>
+                                <p style={{ fontSize: '0.875rem', color: 'var(--text-secondary)' }}>Cricket & Football</p>
+                            </div>
+                            <div>
+                                <div style={{ fontSize: '2rem', marginBottom: '0.5rem' }}>📱</div>
+                                <h4 style={{ fontSize: '1rem', fontWeight: 600, marginBottom: '0.25rem' }}>Multi-Device</h4>
+                                <p style={{ fontSize: '0.875rem', color: 'var(--text-secondary)' }}>Watch Anywhere</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            );
+        }
+
+        // Main App Component
+        function App() {
+            const [currentPage, setCurrentPage] = useState('login');
+            const [selectedMovie, setSelectedMovie] = useState(null);
+            const [searchOpen, setSearchOpen] = useState(false);
+            const [isAdmin, setIsAdmin] = useState(false);
+            const [favorites, setFavorites] = useState([]);
+            const [selectedLanguage, setSelectedLanguage] = useState('all');
+
+            const handleMovieClick = (movie) => {
+                setSelectedMovie(movie);
+            };
+
+            const handlePlayClick = (movie) => {
+                alert(`Playing: ${movie.title}`);
+            };
+
+            const handleFavoriteToggle = (movieId) => {
+                setFavorites(prev =>
+                    prev.includes(movieId)
+                        ? prev.filter(id => id !== movieId)
+                        : [...prev, movieId]
+                );
+            };
+
+            const getAllMovies = () => {
+                return [
+                    ...moviesData.trending,
+                    ...moviesData.hindi,
+                    ...moviesData.kannada,
+                    ...moviesData.telugu,
+                    ...moviesData.tamil,
+                    ...moviesData.malayalam
+                ];
+            };
+
+            const getFilteredMovies = (movies) => {
+                if (selectedLanguage === 'all') return movies;
+                return movies.filter(movie =>
+                    movie.language && movie.language.toLowerCase() === selectedLanguage.toLowerCase()
+                );
+            };
+
+            const getFavoriteMovies = () => {
+                const allMovies = getAllMovies();
+                return allMovies.filter(movie => favorites.includes(movie.id));
+            };
+
+            return (
+                <div>
+                    {currentPage !== 'login' && (
+                        <Navbar
+                            onSearchClick={() => setSearchOpen(true)}
+                            currentPage={currentPage}
+                            setCurrentPage={setCurrentPage}
+                            isAdmin={isAdmin}
+                            setIsAdmin={setIsAdmin}
+                            selectedLanguage={selectedLanguage}
+                            setSelectedLanguage={setSelectedLanguage}
+                        />
+                    )}
+
+                    {currentPage === 'login' && <LoginPage onLogin={() => setCurrentPage('home')} />}
+
+                    {currentPage === 'home' && (
+                        <div className="animate-fadeIn">
+                            <HeroCarousel movies={getFilteredMovies(moviesData.trending)} onPlayClick={handlePlayClick} />
+                            <div style={{ padding: '3rem 0' }}>
+                                {selectedLanguage === 'all' ? (
+                                    <>
+                                        <MovieRow
+                                            title="Trending Now"
+                                            movies={moviesData.trending}
+                                            onMovieClick={handleMovieClick}
+                                            onFavoriteToggle={handleFavoriteToggle}
+                                            favorites={favorites}
+                                        />
+                                        <MovieRow
+                                            title="Hindi Cinema"
+                                            movies={moviesData.hindi}
+                                            onMovieClick={handleMovieClick}
+                                            onFavoriteToggle={handleFavoriteToggle}
+                                            favorites={favorites}
+                                        />
+                                        <MovieRow
+                                            title="Kannada Cinema"
+                                            movies={moviesData.kannada}
+                                            onMovieClick={handleMovieClick}
+                                            onFavoriteToggle={handleFavoriteToggle}
+                                            favorites={favorites}
+                                        />
+                                    </>
+                                ) : (
+                                    <>
+                                        <MovieRow
+                                            title={`Trending in ${selectedLanguage.charAt(0).toUpperCase() + selectedLanguage.slice(1)}`}
+                                            movies={getFilteredMovies(moviesData.trending)}
+                                            onMovieClick={handleMovieClick}
+                                            onFavoriteToggle={handleFavoriteToggle}
+                                            favorites={favorites}
+                                        />
+                                        <MovieRow
+                                            title={`${selectedLanguage.charAt(0).toUpperCase() + selectedLanguage.slice(1)} Cinema`}
+                                            movies={moviesData[selectedLanguage] || []}
+                                            onMovieClick={handleMovieClick}
+                                            onFavoriteToggle={handleFavoriteToggle}
+                                            favorites={favorites}
+                                        />
+                                    </>
+                                )}
+                            </div>
+                        </div>
+                    )}
+
+                    {currentPage === 'regional' && (
+                        <div className="animate-fadeIn" style={{ padding: '8rem 0 3rem' }}>
+                            <div style={{ padding: '0 3rem', marginBottom: '2rem' }}>
+                                <h1 className="font-cinzel" style={{ fontSize: '2.5rem', fontWeight: 700, marginBottom: '0.5rem' }}>Regional Cinema</h1>
+                                <p style={{ color: 'var(--text-secondary)' }}>Explore movies in your favorite language</p>
+                            </div>
+                            <MovieRow
+                                title="Hindi"
+                                movies={moviesData.hindi}
+                                onMovieClick={handleMovieClick}
+                                onFavoriteToggle={handleFavoriteToggle}
+                                favorites={favorites}
+                            />
+                            <MovieRow
+                                title="Kannada"
+                                movies={moviesData.kannada}
+                                onMovieClick={handleMovieClick}
+                                onFavoriteToggle={handleFavoriteToggle}
+                                favorites={favorites}
+                            />
+                            <MovieRow
+                                title="Telugu"
+                                movies={moviesData.telugu}
+                                onMovieClick={handleMovieClick}
+                                onFavoriteToggle={handleFavoriteToggle}
+                                favorites={favorites}
+                            />
+                            <MovieRow
+                                title="Tamil"
+                                movies={moviesData.tamil}
+                                onMovieClick={handleMovieClick}
+                                onFavoriteToggle={handleFavoriteToggle}
+                                favorites={favorites}
+                            />
+                            <MovieRow
+                                title="Malayalam"
+                                movies={moviesData.malayalam}
+                                onMovieClick={handleMovieClick}
+                                onFavoriteToggle={handleFavoriteToggle}
+                                favorites={favorites}
+                            />
+                        </div>
+                    )}
+
+                    {currentPage === 'sports' && (
+                        <div className="animate-fadeIn" style={{ padding: '8rem 0 3rem' }}>
+                            <div style={{ padding: '0 3rem', marginBottom: '2rem' }}>
+                                <h1 className="font-cinzel" style={{ fontSize: '2.5rem', fontWeight: 700, marginBottom: '0.5rem' }}>Live Sports</h1>
+                                <p style={{ color: 'var(--text-secondary)' }}>Watch your favorite sports live</p>
+                            </div>
+                            <SportsRow title="Live Now 🔴" sports={moviesData.liveSports.filter(s => s.isLive)} />
+                            <SportsRow title="Upcoming" sports={moviesData.liveSports.filter(s => !s.isLive)} />
+                        </div>
+                    )}
+
+                    {currentPage === 'favorites' && (
+                        <div className="animate-fadeIn" style={{ padding: '8rem 0 3rem' }}>
+                            <div style={{ padding: '0 3rem', marginBottom: '2rem' }}>
+                                <h1 className="font-cinzel" style={{ fontSize: '2.5rem', fontWeight: 700, marginBottom: '0.5rem' }}>My Picks</h1>
+                                <p style={{ color: 'var(--text-secondary)' }}>Your favorite content in one place</p>
+                            </div>
+                            {getFavoriteMovies().length > 0 ? (
+                                <MovieRow
+                                    title="Favorites"
+                                    movies={getFavoriteMovies()}
+                                    onMovieClick={handleMovieClick}
+                                    onFavoriteToggle={handleFavoriteToggle}
+                                    favorites={favorites}
+                                />
+                            ) : (
+                                <div style={{ textAlign: 'center', padding: '5rem 3rem' }}>
+                                    <svg style={{ width: '5rem', height: '5rem', margin: '0 auto 1rem', color: 'var(--text-secondary)' }} fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z" />
+                                    </svg>
+                                    <h2 style={{ fontSize: '1.5rem', fontWeight: 600, marginBottom: '0.5rem' }}>No favorites yet</h2>
+                                    <p style={{ color: 'var(--text-secondary)' }}>Click the heart icon on any content to add it to your picks</p>
+                                </div>
+                            )}
+                        </div>
+                    )}
+
+                    {currentPage === 'admin' && <AdminPanel />}
+
+                    {currentPage === 'subscribe' && <SubscribePage />}
+
+                    <SearchModal isOpen={searchOpen} onClose={() => setSearchOpen(false)} />
+                </div>
+            );
+        }
+
+        // Render App
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<App />);
+    </script>
+</body>
+
+</html>
